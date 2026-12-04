@@ -1,0 +1,26 @@
+# Core. Install torch for your own CUDA build first if 12.1 is not right for you:
+#   pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.3.1
+torchvision==0.18.1
+
+# Backbones and adapters
+open_clip_torch==2.24.0
+transformers==4.41.2
+peft==0.11.1
+timm==0.9.16
+safetensors==0.4.3
+
+# Baselines and training-free metrics
+pyiqa==0.1.11
+
+# Data, statistics, output
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+scikit-learn==1.5.0
+Pillow==10.3.0
+scikit-image==0.23.2
+opencv-python-headless==4.10.0.84
+matplotlib==3.9.0
+tqdm==4.66.4
+PyYAML==6.0.1

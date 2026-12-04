@@ -1,314 +1,318 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parameter-Efficient BIQA under Content-Disjoint Evaluation</title>
 
-  <meta name="title" content="Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework for Blind Image Quality Assessment - Bishr Omer Adam, Xu Li">
-  <meta name="description" content="A six-dataset study showing that parameter-efficient LoRA adaptation of a multi-stream vision-language framework recovers BIQA performance in proportion to dataset difficulty, and that the evaluation protocol governs when adaptation helps.">
-  <meta name="keywords" content="blind image quality assessment, BIQA, vision-language models, LoRA, parameter-efficient fine-tuning, SigLIP, CLIP, evaluation protocol, computer vision">
-  <meta name="author" content="Bishr Omer Adam, Xu Li">
-  <meta name="robots" content="index, follow">
-  <meta name="language" content="English">
+<meta name="description" content="Reference-level splitting changes which BIQA method ranks first, not only by how much. Adapting 0.23% of a frozen SigLIP backbone ranks first on all six databases.">
+<meta name="citation_title" content="Parameter-Efficient Adaptation of Vision-Language Backbones for Blind Image Quality Assessment under Content-Disjoint Evaluation">
+<meta name="citation_author" content="Adam, Bishr Omer">
+<meta name="citation_author" content="Li, Xu">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_journal_title" content="Signal Processing: Image Communication">
 
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Northwestern Polytechnical University">
-  <meta property="og:title" content="Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework for Blind Image Quality Assessment">
-  <meta property="og:description" content="Parameter-efficient adaptation of a multi-stream vision-language framework for BIQA: when and why it helps, across six datasets.">
-  <meta property="og:url" content="https://bishr-omer.github.io/lora-biqa/">
-  <meta property="og:image" content="https://bishr-omer.github.io/lora-biqa/static/images/fig4_adaptation.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Adaptation gain across six datasets">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Parameter-Efficient Adaptation of Vision-Language Backbones for BIQA under Content-Disjoint Evaluation">
+<meta property="og:description" content="The splitting protocol changes which BIQA method ranks first, not only by how much.">
 
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework for Blind Image Quality Assessment">
-  <meta name="twitter:description" content="Parameter-efficient adaptation of a multi-stream vision-language framework for BIQA: when and why it helps, across six datasets.">
-  <meta name="twitter:image" content="https://bishr-omer.github.io/lora-biqa/static/images/fig4_adaptation.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='14'>&#128202;</text></svg>">
 
-  <meta name="citation_title" content="Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework for Blind Image Quality Assessment">
-  <meta name="citation_author" content="Adam, Bishr Omer">
-  <meta name="citation_author" content="Li, Xu">
-  <meta name="citation_publication_date" content="2026">
-
-  <meta name="theme-color" content="#2563eb">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-
-  <title>Parameter-Efficient Adaptation of a Multi-Stream VLM Framework for BIQA</title>
-
-  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
-  <link rel="apple-touch-icon" href="static/images/favicon.ico">
-
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
-  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/index.js"></script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ScholarlyArticle",
-    "headline": "Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework for Blind Image Quality Assessment",
-    "description": "A six-dataset study of parameter-efficient adaptation of a multi-stream vision-language framework for blind image quality assessment.",
-    "author": [
-      { "@type": "Person", "name": "Bishr Omer Adam",
-        "affiliation": { "@type": "Organization", "name": "Northwestern Polytechnical University" } },
-      { "@type": "Person", "name": "Xu Li",
-        "affiliation": { "@type": "Organization", "name": "Northwestern Polytechnical University" } }
-    ],
-    "datePublished": "2026",
-    "keywords": ["blind image quality assessment", "vision-language models", "LoRA", "parameter-efficient fine-tuning", "computer vision"],
-    "isAccessibleForFree": true
+<style>
+:root{
+  --bg:#ffffff; --surface:#f6f7f9; --border:#e2e5ea;
+  --ink:#16181d; --ink-2:#4a5160; --ink-3:#6e7686;
+  --accent:#1f5fd0; --good:#0b7a55; --rule:#d7dbe2;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101216; --surface:#181b21; --border:#2a2f38;
+    --ink:#e9ecf1; --ink-2:#aab2c0; --ink-3:#848d9c;
+    --accent:#79a8f5; --good:#4fcfa0; --rule:#2a2f38;
   }
-  </script>
+}
+:root[data-theme="dark"]{
+  --bg:#101216; --surface:#181b21; --border:#2a2f38;
+  --ink:#e9ecf1; --ink-2:#aab2c0; --ink-3:#848d9c;
+  --accent:#79a8f5; --good:#4fcfa0; --rule:#2a2f38;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px; margin:0 auto; padding:0 16px}
+header{padding:56px 0 36px; border-bottom:1px solid var(--border)}
+h1{
+  font-size:clamp(1.5rem,3.6vw,2.2rem); line-height:1.25; letter-spacing:-.02em;
+  margin:0 0 18px; font-weight:700;
+}
+.authors{font-size:1.02rem; margin:0 0 4px}
+.authors a{color:var(--accent); text-decoration:none}
+.authors a:hover{text-decoration:underline}
+.affil{color:var(--ink-3); font-size:.93rem; margin:0 0 6px}
+.venue{color:var(--ink-2); font-size:.93rem; margin:0}
+.venue b{color:var(--ink); font-weight:600}
+.btns{display:flex; flex-wrap:wrap; gap:9px; margin-top:24px}
+.btn{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:8px 15px; border-radius:999px; border:1px solid var(--border);
+  background:var(--surface); color:var(--ink); text-decoration:none;
+  font-size:.9rem; font-weight:500;
+}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+section{padding:40px 0; border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:0}
+h2{font-size:1.22rem; letter-spacing:-.01em; margin:0 0 16px; font-weight:650}
+h3{font-size:1rem; margin:26px 0 8px; font-weight:600; color:var(--ink)}
+p{margin:0 0 14px; color:var(--ink-2)}
+p.lead{color:var(--ink)}
+em.term{font-style:italic; color:var(--ink); font-weight:500}
+ul{margin:0 0 14px; padding-left:20px; color:var(--ink-2)}
+li{margin-bottom:10px}
+li b{color:var(--ink); font-weight:600}
+figure{margin:0 0 8px}
+figure img{width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:8px; background:#fff}
+figcaption{font-size:.86rem; color:var(--ink-3); margin-top:9px}
+.tablewrap{overflow-x:auto; margin:0 0 10px}
+table{border-collapse:collapse; width:100%; font-size:.9rem; font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px; text-align:right; border-bottom:1px solid var(--rule); white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600; color:var(--ink-3); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; border-bottom:1.5px solid var(--ink-3)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--ink-3)}
+td.gain{color:var(--good); font-weight:600}
+.note{font-size:.84rem; color:var(--ink-3); margin:0}
+pre{
+  background:var(--surface); border:1px solid var(--border); border-radius:8px;
+  padding:14px; overflow-x:auto; font:13px/1.6 var(--mono); color:var(--ink);
+  margin:0;
+}
+.cite-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
+.cite-head h2{margin:0}
+button.copy{
+  border:1px solid var(--border); background:var(--surface); color:var(--ink-2);
+  border-radius:6px; padding:5px 11px; font-size:.82rem; cursor:pointer; font-family:inherit;
+}
+button.copy:hover{border-color:var(--accent); color:var(--accent)}
+footer{padding:30px 0 56px; font-size:.86rem; color:var(--ink-3)}
+footer a{color:var(--ink-3)}
+</style>
 </head>
 <body>
 
-  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-  </button>
+<header>
+  <div class="wrap">
+    <h1>Parameter-Efficient Adaptation of Vision-Language Backbones for
+        Blind Image Quality Assessment under Content-Disjoint Evaluation</h1>
+    <p class="authors">
+      <a href="https://bishr-omer.github.io">Bishr Omer Adam</a>,
+      Xu Li
+    </p>
+    <p class="affil">Northwestern Polytechnical University, Xi'an, China</p>
+    <p class="venue"><b>Signal Processing: Image Communication</b>, under revision (2026)</p>
 
-  <main id="main-content">
-
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <h1 class="title is-2 publication-title">
-              Parameter-Efficient Adaptation of a Multi-Stream Vision-Language Framework<br>for Blind Image Quality Assessment
-            </h1>
-            <div class="is-size-5 publication-authors">
-              <span class="author-block">
-                <a href="https://github.com/bishr-omer" target="_blank">Bishr Omer Adam</a>,</span>
-              <span class="author-block">
-                <a href="#" target="_blank">Xu Li</a></span>
-            </div>
-            <div class="is-size-5 publication-authors">
-              <span class="author-block">Northwestern Polytechnical University, Xi'an, China</span>
-            </div>
-            <div class="column has-text-centered">
-              <div class="publication-links">
-                <span class="link-block">
-                  <a href="https://arxiv.org/abs/2606.02002" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                    <span>Paper</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://arxiv.org/abs/2606.02002" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="ai ai-arxiv"></i></span>
-                    <span>arXiv</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://github.com/bishr-omer/multimodal-biqa" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fab fa-github"></i></span>
-                    <span>Code</span>
-                  </a>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="btns">
+      <a class="btn" href="https://arxiv.org/abs/2606.02002">arXiv preprint</a>
+      <a class="btn" href="https://github.com/bishr-omer/lora-biqa">Code</a>
+      <a class="btn" href="#results">Results</a>
+      <a class="btn" href="#cite">BibTeX</a>
     </div>
-  </section>
+  </div>
+</header>
 
-  <section class="hero teaser">
-    <div class="container is-max-desktop">
-      <div class="hero-body">
-        <img src="static/images/Figure1.png" alt="Architecture overview">
-        <h2 class="subtitle has-text-centered">
-          A 138-dimensional natural-scene-statistics descriptor is fused with frozen SigLIP and
-          CLIP-H embeddings through a lightweight regression head. For the adaptation study, LoRA
-          adapters are applied to the SigLIP stream only, training just 0.23% of its parameters.
-        </h2>
-      </div>
+<section>
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="lead">
+      Blind image quality assessment (BIQA) predicts perceived quality without a
+      pristine reference. Methods built on vision-language models (VLMs) lead
+      published benchmarks, but those benchmarks are usually reported on
+      synthetic-distortion databases under <em class="term">image-level
+      splitting</em>, which assigns individual distorted images to partitions,
+      placing distorted versions of one reference in both training and test
+      sets. The alternative, <em class="term">reference-level splitting</em>,
+      keeps every distorted version of a reference in one partition, so that no
+      scene content is shared; we call this <em class="term">content-disjoint
+      evaluation</em>.
+    </p>
+    <p>
+      Seven trained methods and three training-free metrics are evaluated on six
+      databases under both protocols on identical folds, every comparison tested
+      with a corrected resampled <i>t</i>-test and Holm correction. The protocol
+      changes the ranking: the method ranking first on three of the four
+      synthetic databases under image-level splitting ranks first on none under
+      reference-level splitting of the same data. Image-level scores exceed
+      reference-level scores by 0.040 to 0.244 SROCC, whereas the training-free
+      metrics, never fitted to a fold, show no protocol gap at all, isolating
+      shared reference content as the cause rather than harder test sets.
+    </p>
+    <p>
+      Under reference-level evaluation, adapting a frozen SigLIP backbone with
+      Low-Rank Adaptation (LoRA), training 0.23% of its parameters, ranks first
+      on all six databases and raises KonIQ-10k SROCC from 0.883 to 0.950. Full
+      fine-tuning fits in 8.06&nbsp;GB on one consumer GPU and does not improve
+      on it, and the pattern reproduces with SigLIP2. A
+      natural-scene-statistics descriptor and a second frozen VLM stream help
+      the frozen model and add nothing once the backbone is adapted.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What the protocol does</h2>
+    <figure>
+      <img src="figures/protocol_sensitivity.png"
+           alt="Eight panels. The top row shows SROCC for each method under reference-level and image-level splitting on the four synthetic databases: every trained method rises under image-level splitting while the three training-free metrics stay flat. The bottom row shows each method's rank under the two protocols, where the orderings cross.">
+      <figcaption>
+        Top row: SROCC under each protocol on the four synthetic databases. Every
+        trained method rises under image-level splitting. The three
+        training-free metrics, which are never fitted to a fold, stay flat, and
+        that is the control: it separates training on overlapping content from
+        any difference in how hard the folds are. Bottom row: the rank of each
+        method under each protocol, where a difference too small to see above
+        becomes a visible reordering.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Main result</h2>
+    <p>
+      Reference-level (content-disjoint) SROCC, mean &plusmn; standard deviation
+      over grouped <i>K</i>-fold cross-validation over reference images.
+    </p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Database</th><th>Frozen SigLIP</th><th>+ LoRA (0.23%)</th><th>&Delta;</th><th>K</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TID2013</td>  <td>0.766 &plusmn; 0.068</td><td>0.853 &plusmn; 0.056</td><td class="gain">+0.087</td><td>10</td></tr>
+          <tr><td>CSIQ</td>     <td>0.861 &plusmn; 0.042</td><td>0.922 &plusmn; 0.039</td><td class="gain">+0.060</td><td>10</td></tr>
+          <tr><td>KADID-10k</td><td>0.854 &plusmn; 0.019</td><td>0.926 &plusmn; 0.011</td><td class="gain">+0.072</td><td>5</td></tr>
+          <tr><td>PIPAL</td>    <td>0.555 &plusmn; 0.034</td><td>0.671 &plusmn; 0.030</td><td class="gain">+0.116</td><td>5</td></tr>
+          <tr><td>LIVE-itW</td> <td>0.785 &plusmn; 0.017</td><td>0.896 &plusmn; 0.013</td><td class="gain">+0.111</td><td>5</td></tr>
+          <tr><td>KonIQ-10k</td><td>0.883 &plusmn; 0.007</td><td>0.950 &plusmn; 0.002</td><td class="gain">+0.068</td><td>5</td></tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+    <p class="note">
+      Differences are computed from the unrounded per-fold means, so they may
+      differ by 0.001 from subtracting the rounded values. The adapted model has
+      the higher mean in all 30 pairwise comparisons against five retrained
+      published baselines (sign test, <i>p</i> = 1.9&times;10<sup>&minus;9</sup>).
+    </p>
+  </div>
+</section>
 
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Abstract</h2>
-          <div class="content has-text-justified">
-            <p>
-              Blind image quality assessment (BIQA) increasingly relies on frozen vision-language
-              model (VLM) embeddings, which are efficient but leave open how much accuracy is lost
-              without backbone adaptation and when such adaptation helps. This question is
-              complicated by the common use of image-level splitting on synthetic-distortion
-              benchmarks, where distorted versions of the same reference image appear in both
-              training and test sets; the resulting content overlap inflates the apparent
-              performance of frozen representations and can mislead conclusions about adaptation.
-              This article addresses both issues jointly. First, an efficient BIQA framework is
-              developed that fuses a natural-scene-statistics descriptor with frozen SigLIP and
-              CLIP-H embeddings through a lightweight regression head. Second, its SigLIP stream is
-              adapted with parameter-efficient Low-Rank Adaptation (LoRA), training only 0.23% of
-              the backbone parameters. Finally, the frozen and adapted models are evaluated across
-              six datasets under image-level and reference-level protocols. Image-level splitting is
-              shown to inflate frozen-feature SROCC by up to 0.44 and to mask wide variation in true
-              difficulty that only reference-level evaluation reveals. Under this protocol, adapting
-              the SigLIP stream raises SROCC by up to 0.328 on TID2013 (from 0.514 to 0.842) while
-              updating only 0.23% of parameters, with little benefit where frozen features are
-              already strong. The adaptation is thus a targeted extension of the framework that
-              restores accuracy precisely where the frozen system is weakest.
-            </p>
-          </div>
-        </div>
-      </div>
+<section>
+  <div class="wrap">
+    <h2>Findings</h2>
+    <ul>
+      <li><b>The protocol changes the ranking, not only the scores.</b> Under
+      image-level splitting StairIQA places first on three of the four synthetic
+      databases; under reference-level splitting on the same folds it falls to
+      sixth of seven on TID2013. Spearman correlation between the two orderings
+      is +0.286 on TID2013 and +0.536 on CSIQ.</li>
+
+      <li><b>A control isolates the cause.</b> Training-free metrics assign each
+      image the same score under either protocol, so any gap for them measures
+      fold composition alone. Across ten database-metric pairs that gap runs
+      from &minus;0.010 to &minus;0.000, every confidence interval covering zero
+      (<i>p</i> &ge; 0.52), while every trained method on the same folds differs
+      by +0.040 to +0.244.</li>
+
+      <li><b>Adapting 0.23% of the backbone is enough.</b> LoRA on the query and
+      value projections of a frozen SigLIP backbone ranks first on all six
+      databases and on both correlation metrics.</li>
+
+      <li><b>Full fine-tuning adds nothing.</b> It trains 430 times more
+      parameters and stores 250 times more per database, 1636.3&nbsp;MB against
+      6.55&nbsp;MB, without improving accuracy. Neither DoRA nor AdaLoRA
+      improves on vanilla LoRA, and the method is insensitive across ranks 4 to
+      32.</li>
+
+      <li><b>Adaptation is free at inference.</b> The frozen, adapted and fully
+      fine-tuned models run at 52.5, 49.3 and 50.2 images per second, because
+      the low-rank update merges into the frozen weights.</li>
+
+      <li><b>Two components that help a frozen backbone stop helping once it is
+      adapted.</b> A natural-scene-statistics descriptor and a second frozen
+      encoder raise accuracy on five of six databases while everything is
+      frozen, and the adapted backbone alone then beats that configuration on
+      all six. They are not part of the method.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Cost</h2>
+    <figure>
+      <img src="figures/efficiency.png"
+           alt="Three panels comparing the frozen, LoRA-adapted and fully fine-tuned configurations: peak training memory against a 24 GB card capacity line, per-database storage on a logarithmic scale, and training and inference throughput.">
+      <figcaption>
+Peak training memory against the capacity of a 24&nbsp;GB card,
+        per-database storage, and training and inference throughput. Measured in
+        one process on a single NVIDIA RTX 3090. Gradient checkpointing brings
+        training memory from 12.63 to 3.62&nbsp;GB, which is what lets the
+        backbone be adapted on one consumer card. Inference throughput is
+        unchanged by adaptation, because the low-rank update merges into the
+        frozen weights.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="cite">
+  <div class="wrap">
+    <div class="cite-head">
+      <h2>BibTeX</h2>
+      <button class="copy" id="copy">Copy</button>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Key Findings</h2>
-          <div class="content is-size-5">
-            <ul>
-              <li>Parameter-efficient LoRA adaptation of a frozen SigLIP stream (0.23% of
-                  parameters) raises KonIQ-10k SROCC from 0.887 to 0.948 &plusmn; 0.004.</li>
-              <li>Image-level splitting makes every synthetic dataset look uniformly easy
-                  (0.79&ndash;0.97); reference-level splitting reveals their true difficulty
-                  (0.51&ndash;0.91).</li>
-              <li>The inflation from content overlap (0.06&ndash;0.44) is <b>not</b> explained by
-                  the number of reference images (rank correlation &rho;&nbsp;=&nbsp;&minus;0.05).</li>
-              <li>Across six datasets, adaptation gain tracks frozen-feature weakness: largest where
-                  frozen features are weak, negligible where they are already strong.</li>
-              <li>Compared against DoRA and AdaLoRA under an identical protocol, vanilla LoRA
-                  matches or beats both alternatives while training fewer parameters and in less
-                  time.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Image-level splitting masks dataset difficulty</h2>
-          <img src="static/images/fig3_leakage.png" alt="Leakage across five datasets">
-          <div class="content has-text-justified" style="margin-top:1rem;">
-            <p>
-              Frozen SigLIP under image-level versus reference-level splitting across five synthetic
-              datasets. Image-level scores are uniformly high; reference-level scores reveal widely
-              varying difficulty. The gap (0.06&ndash;0.44) is not explained by reference count
-              (shown in parentheses).
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Adaptation helps in proportion to difficulty</h2>
-          <img src="static/images/fig4_adaptation.png" alt="Adaptation across six datasets">
-          <div class="content has-text-justified" style="margin-top:1rem;">
-            <p>
-              Frozen versus LoRA-adapted SigLIP under reference-level evaluation, ordered by frozen
-              strength. Each entry is the mean &plusmn; std over multiple reference-level splits,
-              with the epoch selected on a held-out validation partition. The gain (labeled) is
-              largest where frozen features are weakest and negligible where they are already
-              strong.
-            </p>
-          </div>
-          <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth">
-            <thead>
-              <tr><th>Dataset</th><th>Frozen</th><th>+ LoRA</th><th>&Delta;</th><th>n</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>TID2013</td><td>0.514</td><td>0.842 &plusmn; 0.071</td><td>+0.328</td><td>5</td></tr>
-              <tr><td>PIPAL</td><td>0.576</td><td>0.659 &plusmn; 0.010</td><td>+0.083</td><td>2</td></tr>
-              <tr><td>KADID-10k</td><td>0.787</td><td>0.921 &plusmn; 0.009</td><td>+0.134</td><td>3</td></tr>
-              <tr><td>KonIQ-10k</td><td>0.887</td><td>0.948 &plusmn; 0.004</td><td>+0.061</td><td>3</td></tr>
-              <tr><td>LIVE-MD</td><td>0.904</td><td>0.911 &plusmn; 0.027</td><td>+0.007</td><td>5</td></tr>
-              <tr><td>CSIQ</td><td>0.912</td><td>0.946 &plusmn; 0.013</td><td>+0.034</td><td>5</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section hero is-light">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">LoRA vs. DoRA vs. AdaLoRA</h2>
-          <div class="content has-text-justified" style="margin-top:1rem;">
-            <p>
-              On TID2013, under an identical reference-level protocol with validation-based epoch
-              selection, DoRA matches vanilla LoRA within run-to-run variance at roughly four times
-              the training cost, and AdaLoRA underperforms both at a higher trainable-parameter
-              count. Neither alternative improves on vanilla LoRA for this task.
-            </p>
-          </div>
-          <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth">
-            <thead>
-              <tr><th>Method</th><th>SROCC</th><th>Trainable</th><th>Rel. time</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>LoRA</td><td>0.842 &plusmn; 0.071</td><td>0.232%</td><td>1.0&times;</td></tr>
-              <tr><td>DoRA</td><td>0.819 &plusmn; 0.083</td><td>0.246%</td><td>4.3&times;</td></tr>
-              <tr><td>AdaLoRA</td><td>0.782 &plusmn; 0.084</td><td>0.348%</td><td>3.2&times;</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <h2 class="title">BibTeX</h2>
-      <pre><code>@article{adam2026peft,
-  title   = {Parameter-Efficient Adaptation of a Multi-Stream Vision-Language
-             Framework for Blind Image Quality Assessment},
+<pre id="bib">@article{adam2026peft,
+  title   = {Parameter-Efficient Adaptation of Vision-Language Backbones for
+             Blind Image Quality Assessment under Content-Disjoint Evaluation},
   author  = {Adam, Bishr Omer and Li, Xu},
-  journal = {Under review},
+  journal = {Signal Processing: Image Communication},
+  note    = {Under revision},
   year    = {2026}
-}</code></pre>
-    </div>
-  </section>
+}</pre>
+  </div>
+</section>
 
-  </main>
+<footer>
+  <div class="wrap">
+    <p>
+      Baseline networks and training configurations come from
+      <a href="https://github.com/chaofengc/IQA-PyTorch">IQA-PyTorch</a>;
+      backbone weights from
+      <a href="https://github.com/mlfoundations/open_clip">OpenCLIP</a>.
+      No database is redistributed here; each is available from its original
+      source, listed in the
+      <a href="https://github.com/bishr-omer/lora-biqa#datasets">repository</a>.
+    </p>
+    <p>Code released under the MIT License.</p>
+  </div>
+</footer>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-8">
-          <div class="content">
-            <p>
-              This page was built using the
-              <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
-              adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
-              This website is licensed under a
-              <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-              Commons Attribution-ShareAlike 4.0 International License</a>.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
-
+<script>
+document.getElementById('copy').addEventListener('click', function(){
+  var t = document.getElementById('bib').textContent;
+  var done = function(){ var b=document.getElementById('copy');
+    b.textContent='Copied'; setTimeout(function(){b.textContent='Copy';},1400); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, function(){});
+  } else {
+    var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a);
+    a.select(); try{document.execCommand('copy'); done();}catch(e){} a.remove();
+  }
+});
+</script>
 </body>
 </html>
